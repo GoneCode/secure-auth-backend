@@ -1,7 +1,9 @@
 package com.secure_auth.secure_auth_backend.service;
 
+import com.secure_auth.secure_auth_backend.dto.LoginRequest;
 import com.secure_auth.secure_auth_backend.dto.RegisterRequest;
 import com.secure_auth.secure_auth_backend.entity.User;
+import com.secure_auth.secure_auth_backend.exception.InvalidCredentialsException;
 import com.secure_auth.secure_auth_backend.exception.PasswordMismatchException;
 import com.secure_auth.secure_auth_backend.exception.UserAlreadyExistsException;
 import com.secure_auth.secure_auth_backend.repository.UserRepository;
@@ -41,6 +43,22 @@ public class UserService {
 
         //save
         return userRepository.save(user);
+    }
+
+    public User loginUser(LoginRequest request){
+
+        //find user by email
+        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(()-> new InvalidCredentialsException("Invalid email or password"));
+
+        //verify the password
+        boolean passwordMatches = passwordEncoder.matches(request.getPassword(),user.getPassword());
+
+        if(!passwordMatches){
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+
+        return user;
+
     }
 
     public Optional<User> findUserByEmail(String email){

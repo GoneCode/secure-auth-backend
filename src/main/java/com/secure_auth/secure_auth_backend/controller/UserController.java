@@ -1,6 +1,7 @@
 package com.secure_auth.secure_auth_backend.controller;
 
 import com.secure_auth.secure_auth_backend.dto.ApiResponse;
+import com.secure_auth.secure_auth_backend.dto.LoginRequest;
 import com.secure_auth.secure_auth_backend.dto.RegisterRequest;
 import com.secure_auth.secure_auth_backend.entity.User;
 import com.secure_auth.secure_auth_backend.service.UserService;
@@ -31,5 +32,13 @@ public class UserController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse> LoginRequest(@Valid @RequestBody LoginRequest request){
+        User user = userService.loginUser(request);
+        ApiResponse response = new ApiResponse("Login successful",user.getEmail());
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }
